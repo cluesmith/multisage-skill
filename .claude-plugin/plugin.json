@@ -1,0 +1,11 @@
+{
+  "name": "multisage",
+  "description": "Query Multisage — get multi-AI expert answers from Claude, GPT, and Gemini via CLI",
+  "version": "1.0.0",
+  "author": {
+    "name": "Cluesmith"
+  },
+  "homepage": "https://multisage.ai",
+  "repository": "https://github.com/cluesmith/multisage-skill",
+  "license": "MIT"
+}
