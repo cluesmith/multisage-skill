@@ -39,19 +39,16 @@ If you get a timeout or authentication error, the most likely cause is a missing
 
 ## Running from Claude (Important)
 
-When running multisage from Claude or any non-interactive context, always use these flags:
+When running multisage from Claude or any non-interactive context, always use the **`-q`** flag to suppress the interactive spinner (doesn't render in tool output).
 
-- **`-q`** — Suppress the interactive spinner (doesn't render in tool output)
-- **`--no-stream`** — Disable streaming output (streaming combined with pipes or `tee` causes timeouts)
-
-Redirect output to a file with `>` instead of piping through `tee`, which can also cause timeouts:
+Redirect output to a file with `>` instead of piping through `tee`, which can cause issues in non-TTY contexts:
 
 ```bash
 # Correct — redirect to file
-multisage -q --no-stream "your question" > /tmp/multisage-output.txt 2>&1
+multisage -q "your question" > /tmp/multisage-output.txt 2>&1
 cat /tmp/multisage-output.txt
 
-# Wrong — tee can cause timeouts in non-TTY contexts
+# Wrong — tee can cause issues in non-TTY contexts
 multisage -q "your question" | tee output.txt  # DON'T DO THIS
 ```
 
@@ -60,7 +57,7 @@ multisage -q "your question" | tee output.txt  # DON'T DO THIS
 For most questions, run a standard query. This consults all three AI providers and returns a synthesized answer with stage breakdown:
 
 ```bash
-multisage -q --no-stream "your question here"
+multisage -q "your question here"
 ```
 
 The default output shows each stage: quick answer, expert synthesis, and debate (if the experts disagree). This costs 1 credit.
@@ -83,7 +80,6 @@ Deep research costs 5 credits and takes 5-25 minutes. The CLI streams progress u
 | `-f, --full` | Show everything: quick answer, individual expert responses, synthesis, debate |
 | `--final-only` | Show only the final synthesized answer (skip stages) |
 | `-j, --json` | Output as structured JSON |
-| `--stream` / `--no-stream` | Force streaming on/off (default: auto-detect TTY) |
 | `--deep-research` | Use deep research mode (5 credits, 5-25 min) |
 
 Combine flags as needed. For example, `-f -q` gives full output without a spinner. `-j` gives structured JSON (useful if you need to parse the response programmatically).
@@ -105,24 +101,24 @@ The `threadId` is printed when you start a deep research query.
 ## When to Use Which Mode
 
 - **Standard** (`multisage -q "..."`) — Good for most questions. Quick (30-90 seconds), costs 1 credit. Best for factual questions, advice, comparisons, code help.
-- **Deep Research** (`multisage -q --deep-research "..."`) — For when you need thorough analysis. Each provider does its own deep research with web search, then results are cross-referenced and synthesized. Best for research topics, technical deep-dives, market analysis, literature reviews.
+- **Deep Research** (`multisage -q --deep-research "..."`) — For thorough analysis. Each provider does its own deep research with web search, then results are cross-referenced and synthesized. Best for research topics, technical deep-dives, market analysis, literature reviews.
 
 ## Typical Usage from Claude
 
 ```bash
 # Standard query — redirect to file, then read
-multisage -q --no-stream "What are the tradeoffs between SQLite and PostgreSQL for a hobby project?" > /tmp/ms-output.txt 2>&1
+multisage -q "What are the tradeoffs between SQLite and PostgreSQL for a hobby project?" > /tmp/ms-output.txt 2>&1
 cat /tmp/ms-output.txt
 
 # Full output (includes individual expert responses)
-multisage -q --no-stream -f "What are the tradeoffs between SQLite and PostgreSQL for a hobby project?" > /tmp/ms-output.txt 2>&1
+multisage -q -f "What are the tradeoffs between SQLite and PostgreSQL for a hobby project?" > /tmp/ms-output.txt 2>&1
 cat /tmp/ms-output.txt
 
 # Deep research
 multisage -q --deep-research "What are the latest advances in protein folding prediction?"
 
 # JSON output for parsing
-multisage -q --no-stream -j "Is Rust or Go better for CLI tools?" > /tmp/ms-output.txt 2>&1
+multisage -q -j "Is Rust or Go better for CLI tools?" > /tmp/ms-output.txt 2>&1
 cat /tmp/ms-output.txt | jq '.answer'
 ```
 
@@ -152,10 +148,7 @@ The API returns:
 
 ## Troubleshooting
 
-**Timeout errors** are almost always caused by one of these two things:
-
-1. **Missing API key** — The CLI makes an unauthenticated request that hangs instead of returning a clean error. Fix: verify `MULTISAGE_API_KEY` is exported (see API Key Setup above).
-2. **Streaming + pipe conflict** — The CLI's streaming output doesn't play well with `tee` or subshells in non-TTY contexts. Fix: use `--no-stream` and redirect with `>` instead of piping.
+**Timeout errors** are almost always caused by a missing API key — the CLI makes an unauthenticated request that hangs instead of returning a clean error. Fix: verify `MULTISAGE_API_KEY` is exported (see API Key Setup above).
 
 **Diagnostic checklist** (run these before retrying):
 ```bash
@@ -166,5 +159,5 @@ The API returns:
 which multisage && multisage -V
 
 # Quick connectivity test
-multisage -q --no-stream "hello" > /tmp/ms-test.txt 2>&1 && echo "OK" || echo "FAILED — check output:" && cat /tmp/ms-test.txt
+multisage -q "hello" > /tmp/ms-test.txt 2>&1 && echo "OK" || echo "FAILED — check output:" && cat /tmp/ms-test.txt
 ```
